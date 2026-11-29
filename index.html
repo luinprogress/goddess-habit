@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<link rel="icon" href="./icon.png" type="image/png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>女神養成所</title>
@@ -199,6 +198,21 @@ textarea { resize: vertical; min-height: 84px; }
 .modal h2 { font-size: 20px; }
 .modal ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
 .modal .mascot { width: 96px; height: 96px; align-self: center; }
+.gift { font-size: 84px; text-align: center; animation: shake 1.1s ease-in-out infinite; }
+@keyframes shake { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-10deg) scale(1.05); } 30% { transform: rotate(9deg) scale(1.05); } 45% { transform: rotate(-6deg); } 60% { transform: rotate(4deg); } 75% { transform: rotate(0); } }
+.lvmodal { align-items: center; overflow: hidden; }
+.lvmodal.open { animation: lvin .5s cubic-bezier(.2,1.4,.4,1); }
+@keyframes lvin { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rays { position: absolute; left: 50%; top: 70px; width: 340px; height: 340px; margin: -170px 0 0 -170px; background: repeating-conic-gradient(from 0deg, rgba(232,185,170,.38) 0 10deg, transparent 10deg 20deg); border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%); animation: spin 14s linear infinite; pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lvwrap { position: relative; animation: hop 1s ease-out .3s 2; }
+@keyframes hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+.up-badge { position: relative; display: inline-block; background: var(--primary); color: #FAF8F2; font-weight: 800; letter-spacing: 1px; border-radius: 99px; padding: 4px 18px; font-size: 18px; animation: pop .6s ease .4s both; }
+.up-name { position: relative; text-align: center; font-size: 26px; animation: pop .6s ease .6s both; }
+.lvmsg { position: relative; font-weight: 500; }
+.spk { position: absolute; color: #E8B9AA; font-size: 22px; animation: twinkle 1.6s ease-in-out infinite; pointer-events: none; }
+.s1 { left: 14%; top: 24%; } .s2 { right: 12%; top: 18%; animation-delay: .4s; } .s3 { left: 20%; top: 52%; animation-delay: .8s; } .s4 { right: 18%; top: 48%; animation-delay: 1.1s; }
+@keyframes twinkle { 0%,100% { transform: scale(.5); opacity: .3; } 50% { transform: scale(1.3); opacity: 1; } }
 .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 24px; }
 .confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall 2.4s ease-in infinite; }
 @keyframes fall { to { transform: translateY(520px) rotate(360deg); opacity: .2; } }
@@ -230,6 +244,24 @@ textarea { resize: vertical; min-height: 84px; }
 .wchip:active { transform: scale(.96); }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .brand svg.logo { flex: none; width: 46px; height: 46px; border-radius: 13px; }
+.bonus-head { margin: 12px 2px 6px; font-weight: 700; color: var(--primary); font-size: 14px; }
+.habit.bonus { border-style: dashed; }
+.qcard { padding-top: 12px; padding-bottom: 12px; }
+.qhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit; color: inherit; flex-wrap: wrap; }
+.qtitle { font-weight: 700; font-size: 16px; }
+.qsum { font-size: 13px; font-weight: 700; color: var(--primary); margin-left: auto; }
+.qarrow { display: inline-block; margin-left: 6px; transition: transform .15s; }
+.qarrow.up { transform: rotate(180deg); }
+.qhead:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.qrow { cursor: default; }
+.qstep { flex: none; display: flex; align-items: center; gap: 6px; }
+.qstep b { min-width: 34px; text-align: center; font-size: 14px; }
+.qs { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--sage); background: var(--card); font-size: 18px; line-height: 1; cursor: pointer; color: var(--text); }
+.qs:disabled { opacity: .35; cursor: default; }
+.mtick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.mtick .btn { margin: 0; }
+.tips { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--soft); }
+.qs:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -252,49 +284,509 @@ textarea { resize: vertical; min-height: 84px; }
    * ===================================================================== */
   /*__STORE_BEGIN__*/
   var STORE = {
-    configVersion: 2,
-    rulesEffectiveFrom: '',
-    period: { start: '2026-12-01', end: '2027-02-28' },
-    ticketCost: 20,
-    habits: [
-      { id: 'h-train', name: '完成今天的運動', desc: 'Curves30分鐘肌力訓練', icon: 'dumbbell', workout: true },
-      { id: 'h-protein', name: '蛋白質吃夠', desc: '每餐一個手掌大小', icon: 'bowl', workout: false },
-      { id: 'h-water', name: '喝水 2000 cc', desc: '分次喝，睡前不用硬灌', icon: 'drop', workout: false },
-      { id: 'h-veg', name: '每餐都有蔬菜', desc: '穩定血糖並增加飽足感', icon: 'leaf', workout: false },
-      { id: 'h-sleep', name: '睡滿 7 小時', desc: '睡得好，肌肉才長得好', icon: 'moon', workout: false }
-    ],
-    levels: [
-      { lv: 1, name: '初心女神', min: 0 },
-      { lv: 2, name: '習慣女神', min: 50 },
-      { lv: 3, name: '自律女神', min: 100 },
-      { lv: 4, name: '力量女神', min: 150 },
-      { lv: 5, name: '閃耀女神', min: 200 },
-      { lv: 6, name: '自信女神', min: 300 },
-      { lv: 7, name: '窈窕女神', min: 400 },
-      { lv: 8, name: '完美女神', min: 500 },
-      { lv: 9, name: '自由女神🗽', min: 600 },
-      { lv: 10, name: '女神降臨✨', min: 700 }
-    ],
-    rules: {
-      perHabit: 1,
-      allDayBonus: 3,
-      weekWorkout: { days: 3, points: 5 },
-      weekConsistent: { days: 5, perDayMin: 3, points: 3 },
-      weekMission: { points: 5, missions: [
-        { title: '本週 5 天喝足水', habitId: 'h-water', days: 5 },
-        { title: '本週 5 天睡滿 7 小時', habitId: 'h-sleep', days: 5 },
-        { title: '本週 5 天蛋白質吃夠', habitId: 'h-protein', days: 5 }
-      ] },
-      streak: { len: 7, perDayMin: 3, points: 5 }
+    "configVersion": 8,
+    "rulesEffectiveFrom": "",
+    "period": {
+      "start": "2026-12-01",
+      "end": "2027-02-28"
     },
-    events: [
-      { id: 'evt-xmas', name: '聖誕節健康日', desc: '12/24-25 完成運動，送給自己的聖誕禮物。', icon: 'tree', start: '2026-12-24', end: '2026-12-25', kind: 'habit_once', habitId: 'h-train', target: 1, points: 3, enabled: true },
-      { id: 'evt-newyear', name: '元旦連續運動', desc: '1/1來運動，開年第一份力量。', icon: 'flame', start: '2027-01-01', end: '2027-01-01', kind: 'habit_once', habitId: 'h-train', target: 1, points: 5, enabled: true },
-      { id: 'evt-cny', name: '農曆新年健康任務', desc: '2/10-13 開工大吉，輕鬆照顧自己。', icon: 'gift', start: '2027-02-10', end: '2027-02-13', kind: 'habit_once', habitId: 'h-train', target: 1, points: 3, enabled: true },
-      { id: 'evt-boost', name: '運動次數加碼（範例）', desc: '1/15–1/31 累計運動 8 天加碼。', icon: 'trophy', start: '2027-01-15', end: '2027-01-31', kind: 'workout_days', habitId: 'h-train', target: 8, points: 5, enabled: false }
+    "ticketCost": 20,
+    "habits": [
+      {
+        "id": "h-train",
+        "name": "完成今天的運動",
+        "desc": "Curves30分鐘肌力訓練",
+        "icon": "dumbbell",
+        "workout": true,
+        "restName": "休息日動一動",
+        "restDesc": "散步、伸展或居家運動 20 分鐘",
+        "restIcon": "stretch"
+      },
+      {
+        "id": "h-protein",
+        "name": "蛋白質吃夠",
+        "desc": "每餐一個手掌大小",
+        "icon": "bowl",
+        "workout": false
+      },
+      {
+        "id": "h-water",
+        "name": "喝水 2000 cc",
+        "desc": "分次喝，睡前不用硬灌",
+        "icon": "drop",
+        "workout": false
+      },
+      {
+        "id": "h-veg",
+        "name": "每餐都有蔬菜",
+        "desc": "穩定血糖並增加飽足感",
+        "icon": "leaf",
+        "workout": false
+      },
+      {
+        "id": "h-sleep",
+        "name": "睡滿 7 小時",
+        "desc": "睡得好，肌肉才長得好",
+        "icon": "moon",
+        "workout": false
+      },
+      {
+        "id": "h-bonus-steps",
+        "name": "每日步數 6000 步",
+        "desc": "加碼任務，完成額外加分",
+        "icon": "shoe",
+        "workout": false,
+        "bonus": true
+      }
+    ],
+    "quests": [
+      {
+        "id": "q-dietitian",
+        "name": "營養師線上短影音",
+        "desc": "看完 2 支，完成 +10 分",
+        "icon": "bowl",
+        "points": 10,
+        "target": 2,
+        "enabled": true
+      },
+      {
+        "id": "q-lecture",
+        "name": "醫學專科醫師線上講座",
+        "desc": "看完 1 堂，完成 +10 分",
+        "icon": "spark",
+        "points": 10,
+        "target": 1,
+        "enabled": true
+      },
+      {
+        "id": "q-course",
+        "name": "醫學專科醫師線上課程",
+        "desc": "看完 3 堂，完成 +10 分",
+        "icon": "spark",
+        "points": 10,
+        "target": 3,
+        "enabled": true
+      },
+      {
+        "id": "q-coach",
+        "name": "Curves 教官線上短影音",
+        "desc": "看完 3 支，完成 +10 分",
+        "icon": "dumbbell",
+        "points": 10,
+        "target": 3,
+        "enabled": true
+      },
+      {
+        "id": "q-news",
+        "name": "專業醫師與營養師知識報",
+        "desc": "讀完 4 篇，完成 +10 分",
+        "icon": "leaf",
+        "points": 10,
+        "target": 4,
+        "enabled": true
+      },
+      {
+        "id": "q-share",
+        "name": "分享好友享瘦券",
+        "desc": "把好友享瘦券分享給朋友",
+        "icon": "gift",
+        "points": 10,
+        "target": 1,
+        "enabled": true
+      },
+      {
+        "id": "q-group",
+        "name": "加入女神助攻專屬社團",
+        "desc": "加入社團，和大家一起加油",
+        "icon": "star",
+        "points": 5,
+        "target": 1,
+        "enabled": true
+      }
+    ],
+    "weekPlan": [
+      {
+        "week": 1,
+        "start": "2026-12-01",
+        "end": "2026-12-06",
+        "theme": "水分補充：讓身體維持良好運作",
+        "title": "喝水 2,000cc，6 天中至少 5 天",
+        "habitId": "h-water",
+        "fill": "",
+        "days": 5,
+        "unit": "day",
+        "tips": [
+          "水分參與體溫調節、消化及循環",
+          "不要等到口渴才喝，分散在整天補充",
+          "分成早上、午餐、下午、晚餐後，不用一次猛灌"
+        ]
+      },
+      {
+        "week": 2,
+        "start": "2026-12-07",
+        "end": "2026-12-13",
+        "theme": "睡眠與肌肉修復：睡覺也是訓練的一部分",
+        "title": "每天睡滿 7 小時，7 天中至少 5 天",
+        "habitId": "h-sleep",
+        "fill": "",
+        "days": 5,
+        "unit": "day",
+        "tips": [
+          "肌肉不是只在訓練時成長，睡覺時也在修復",
+          "成年人通常建議每晚至少睡 7 小時",
+          "盡量固定睡覺與起床時間，睡前少滑手機"
+        ]
+      },
+      {
+        "week": 3,
+        "start": "2026-12-14",
+        "end": "2026-12-20",
+        "theme": "蛋白質：肌肉成長的重要材料",
+        "title": "每餐一個手掌大小的蛋白質，7 天中至少 5 天",
+        "habitId": "h-protein",
+        "fill": "",
+        "days": 5,
+        "unit": "day",
+        "tips": [
+          "蛋白質是維持與修復肌肉的重要材料",
+          "雞蛋、魚、肉、牛奶、豆腐、豆漿都是來源",
+          "不一定要靠蛋白粉，先建立每餐都有蛋白質的習慣"
+        ]
+      },
+      {
+        "week": 4,
+        "start": "2026-12-21",
+        "end": "2026-12-27",
+        "theme": "均衡飲食：我的餐盤怎麼搭配？",
+        "title": "每天至少一餐均衡搭配，7 天中至少 5 天",
+        "habitId": "",
+        "fill": "",
+        "days": 5,
+        "unit": "day",
+        "tips": [
+          "蔬菜約半盤，蛋白質與主食各約四分之一",
+          "外食也可以做到，不需要自己煮",
+          "不追求完美，先練習看看自己的餐點",
+          "12/26 補假店休，任務在家照常完成"
+        ]
+      },
+      {
+        "week": 5,
+        "start": "2026-12-28",
+        "end": "2027-01-03",
+        "theme": "碳水化合物：吃澱粉不等於變胖",
+        "title": "每天至少一餐吃適量主食，7 天中至少 5 天",
+        "habitId": "",
+        "fill": "",
+        "days": 5,
+        "unit": "day",
+        "tips": [
+          "白飯、地瓜、燕麥、麵食、水果都含碳水化合物",
+          "肌肉活動與運動表現都需要能量",
+          "重點是適量，而不是完全不吃",
+          "1/2 元旦補假店休，任務照常完成"
+        ]
+      },
+      {
+        "week": 6,
+        "start": "2027-01-04",
+        "end": "2027-01-10",
+        "theme": "NEAT 日常活動：運動以外的消耗也重要",
+        "title": "每天安排一次 10 分鐘活動，7 天中至少 5 天",
+        "habitId": "",
+        "fill": "",
+        "days": 5,
+        "unit": "day",
+        "tips": [
+          "NEAT 就是走路、爬樓梯、做家事這類日常活動",
+          "不一定要去健身房才算活動身體",
+          "找一個最容易融入生活的時間完成",
+          "1/9 年會店休，任務在家或外出完成都可以"
+        ]
+      },
+      {
+        "week": 7,
+        "start": "2027-01-11",
+        "end": "2027-01-17",
+        "theme": "肌力訓練：為什麼我們需要肌肉？",
+        "title": "完成 2 次肌力訓練",
+        "habitId": "h-train",
+        "fill": "",
+        "days": 2,
+        "unit": "day",
+        "tips": [
+          "肌肉讓身體有線條，也負責日常活動與力量",
+          "增肌需要適當的訓練刺激及營養支持",
+          "不用每次都練到筋疲力盡，持續比較重要",
+          "可以在可爾姿，也可以在家做深蹲、臀橋、靠牆伏地挺身"
+        ]
+      },
+      {
+        "week": 8,
+        "start": "2027-01-18",
+        "end": "2027-01-24",
+        "theme": "i私教：用科技看見運動成效",
+        "title": "本週使用 i 私教至少 2 次，記錄每次運動成效",
+        "habitId": "",
+        "fill": "",
+        "days": 2,
+        "unit": "day",
+        "tips": [
+          "i 私教是店內的智能運動系統",
+          "用科技記錄每次的運動成效，讓進步看得見",
+          "本週至少使用 2 次",
+          "使用後可以和教練一起看看成效紀錄"
+        ]
+      },
+      {
+        "week": 9,
+        "start": "2027-01-25",
+        "end": "2027-01-31",
+        "theme": "i私教：持續使用，比較自己的進步",
+        "title": "本週再使用 i 私教至少 2 次，和上週比較看看",
+        "habitId": "",
+        "fill": "",
+        "days": 2,
+        "unit": "day",
+        "tips": [
+          "本週繼續使用 i 私教，至少 2 次",
+          "把這週和上週的運動成效比一比",
+          "看見的每一點進步，都是給自己的鼓勵",
+          "記得先排好時間，才不容易錯過"
+        ]
+      },
+      {
+        "week": 10,
+        "start": "2027-02-01",
+        "end": "2027-02-07",
+        "theme": "春節飲食：過年也可以好好吃",
+        "title": "練習均衡享用，至少 3 次正餐或聚餐完成",
+        "habitId": "",
+        "fill": "",
+        "days": 3,
+        "unit": "time",
+        "tips": [
+          "年菜、聚餐、零食都是生活的一部分",
+          "可以先吃蔬菜和蛋白質，再享用喜歡的食物",
+          "留意飲料、零食與酒精的額外攝取",
+          "吃多了不用補償，不要用不吃飯或過度運動來彌補",
+          "2/4–2/9 店休，不要求到店運動"
+        ]
+      },
+      {
+        "week": 11,
+        "start": "2027-02-08",
+        "end": "2027-02-14",
+        "theme": "活動與恢復：休息不是偷懶",
+        "title": "安排 3 次輕鬆活動或伸展，每次約 10 分鐘",
+        "habitId": "",
+        "fill": "",
+        "days": 3,
+        "unit": "time",
+        "tips": [
+          "訓練後身體需要時間恢復",
+          "恢復不代表完全不動，也不代表每天都要運動",
+          "散步、瑜伽、伸展、充足睡眠都是照顧身體的方式",
+          "以身體舒服、沒有明顯不適為原則"
+        ]
+      },
+      {
+        "week": 12,
+        "start": "2027-02-15",
+        "end": "2027-02-21",
+        "theme": "身體數據：體重不等於全部成果",
+        "title": "到「我的目標」寫下自己的進步",
+        "habitId": "",
+        "fill": "progress",
+        "days": 1,
+        "unit": "day",
+        "tips": [
+          "體重會受水分、飲食、排便、生理週期影響",
+          "短期數字變動不代表全部是脂肪或肌肉的變化",
+          "體力、睡眠、精神、衣服的穿著感受也是進步",
+          "到「我的目標」頁的「我的進步」寫下來，就算完成"
+        ]
+      },
+      {
+        "week": 13,
+        "start": "2027-02-22",
+        "end": "2027-02-28",
+        "theme": "長期維持：把健康習慣帶進生活",
+        "title": "寫下三個月的收穫，和願意維持的 2 個習慣",
+        "habitId": "",
+        "fill": "final",
+        "days": 1,
+        "unit": "day",
+        "tips": [
+          "健康習慣不該只存在於三個月的活動期間",
+          "不需要每天完美，能回到節奏更重要",
+          "到「我的目標」頁的「三個月回顧」，寫下收穫和兩個想維持的習慣",
+          "2/28 完成最後一週，3 月安排後測與成果回顧"
+        ]
+      }
+    ],
+    "rest": {
+      "weekdays": [
+        0
+      ],
+      "ranges": [
+        {
+          "start": "2026-12-26",
+          "end": "2026-12-26",
+          "note": "行憲紀念日補假"
+        },
+        {
+          "start": "2027-01-02",
+          "end": "2027-01-02",
+          "note": "元旦補假"
+        },
+        {
+          "start": "2027-01-09",
+          "end": "2027-01-09",
+          "note": "年會放假"
+        },
+        {
+          "start": "2027-02-04",
+          "end": "2027-02-09",
+          "note": "春節放假"
+        }
+      ]
+    },
+    "levels": [
+      {
+        "lv": 1,
+        "name": "初心女神",
+        "min": 0
+      },
+      {
+        "lv": 2,
+        "name": "習慣女神",
+        "min": 50
+      },
+      {
+        "lv": 3,
+        "name": "自律女神",
+        "min": 100
+      },
+      {
+        "lv": 4,
+        "name": "力量女神",
+        "min": 150
+      },
+      {
+        "lv": 5,
+        "name": "閃耀女神",
+        "min": 200
+      },
+      {
+        "lv": 6,
+        "name": "自信女神",
+        "min": 300
+      },
+      {
+        "lv": 7,
+        "name": "窈窕女神",
+        "min": 400
+      },
+      {
+        "lv": 8,
+        "name": "完美女神",
+        "min": 500
+      },
+      {
+        "lv": 9,
+        "name": "自由女神🗽",
+        "min": 600
+      },
+      {
+        "lv": 10,
+        "name": "女神降臨✨",
+        "min": 700
+      }
+    ],
+    "rules": {
+      "perHabit": 1,
+      "allDayBonus": 3,
+      "bonusPerHabit": 1,
+      "weekWorkout": {
+        "days": 3,
+        "points": 5
+      },
+      "weekConsistent": {
+        "days": 5,
+        "perDayMin": 3,
+        "points": 3
+      },
+      "weekMission": {
+        "points": 5,
+        "missions": []
+      },
+      "streak": {
+        "len": 7,
+        "perDayMin": 3,
+        "points": 5
+      }
+    },
+    "events": [
+      {
+        "id": "evt-xmas",
+        "name": "聖誕節健康日",
+        "desc": "12/24-25 完成運動，送給自己的聖誕禮物。",
+        "icon": "tree",
+        "start": "2026-12-24",
+        "end": "2026-12-25",
+        "kind": "habit_once",
+        "habitId": "h-train",
+        "target": 1,
+        "points": 3,
+        "enabled": true
+      },
+      {
+        "id": "evt-newyear",
+        "name": "元旦開工運動",
+        "desc": "新年第一份力量",
+        "icon": "flame",
+        "start": "2027-01-01",
+        "end": "2027-01-01",
+        "kind": "habit_once",
+        "habitId": "h-train",
+        "target": 1,
+        "points": 5,
+        "enabled": true
+      },
+      {
+        "id": "evt-cny",
+        "name": "農曆新年健康任務",
+        "desc": "2/10-13 開工大吉，輕鬆照顧自己。",
+        "icon": "gift",
+        "start": "2027-02-10",
+        "end": "2027-02-13",
+        "kind": "habit_once",
+        "habitId": "h-train",
+        "target": 1,
+        "points": 3,
+        "enabled": true
+      },
+      {
+        "id": "evt-boost",
+        "name": "運動次數加碼（範例）",
+        "desc": "1/15–1/31 累計運動 8 天加碼。",
+        "icon": "trophy",
+        "start": "2027-01-15",
+        "end": "2027-01-31",
+        "kind": "workout_days",
+        "habitId": "h-train",
+        "target": 8,
+        "points": 5,
+        "enabled": false
+      }
     ]
   };
   /*__STORE_END__*/
+  if (!Array.isArray(STORE.quests)) STORE.quests = [];
+  if (!Array.isArray(STORE.weekPlan)) STORE.weekPlan = [];
+  STORE.weekPlan.forEach(function (m) { m.days = Math.max(1, Math.min(14, parseInt(m.days, 10) || 1)); m.unit = m.unit === 'time' ? 'time' : 'day'; if (!Array.isArray(m.tips)) m.tips = []; m.fill = (m.fill === 'progress' || m.fill === 'final') ? m.fill : ''; if (m.fill) { m.habitId = ''; m.days = 1; } m.habitId = m.habitId || ''; });
+  STORE.quests.forEach(function (q) { q.target = Math.max(1, Math.min(50, parseInt(q.target, 10) || 1)); });
 
   var CONFIG = Object.assign({
     storageKey: 'goddess-habit-v1',          // 不要改，改了會讀不到舊資料
@@ -302,7 +794,12 @@ textarea { resize: vertical; min-height: 84px; }
     habitsDefault: true
   }, STORE);
   var KEY = CONFIG.storageKey;
-  CONFIG.habits = STORE.habits.map(function (h) { return { id: h.id, name: h.name, desc: h.desc, icon: h.icon, workout: !!h.workout, active: true }; });
+  function habitFromCfg(h, icons) {
+    var o = { id: String(h.id), name: String(h.name || ''), desc: String(h.desc || ''), icon: icons[h.icon] ? h.icon : 'star', workout: !!h.workout, active: h.active !== false };
+    if (h.bonus) o.bonus = true;
+    if (h.restName) { o.restName = String(h.restName); o.restDesc = String(h.restDesc || ''); o.restIcon = icons[h.restIcon] ? h.restIcon : o.icon; }
+    return o;
+  }
   var WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
 
   var ICONS = {
@@ -339,7 +836,7 @@ textarea { resize: vertical; min-height: 84px; }
     workout_streak: '活動期間連續運動天數',
     full_days: '活動期間「全部完成」的天數'
   };
-  var TYPE_LABEL = { hab: '習慣', all: '全勤', wkw: '每週', wk3: '每週', wkm: '任務', str: '連續', evt: '活動' };
+  var TYPE_LABEL = { hab: '習慣', qst: '任務', all: '全勤', wkw: '每週', wk3: '每週', wkm: '任務', str: '連續', evt: '活動' };
 
   function svgIcon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.star) + '</svg>'; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -364,7 +861,7 @@ textarea { resize: vertical; min-height: 84px; }
   function mergeRules(def, obj) {
     var out = clone(def);
     if (!obj || typeof obj !== 'object') return out;
-    ['perHabit', 'allDayBonus'].forEach(function (k) { if (isFinite(obj[k])) out[k] = Number(obj[k]); });
+    ['perHabit', 'allDayBonus', 'bonusPerHabit'].forEach(function (k) { if (isFinite(obj[k])) out[k] = Number(obj[k]); });
     ['weekWorkout', 'weekConsistent', 'weekMission', 'streak'].forEach(function (g) {
       if (obj[g] && typeof obj[g] === 'object') Object.keys(out[g]).forEach(function (f) {
         if (f === 'missions') { if (Array.isArray(obj[g].missions)) out[g].missions = obj[g].missions.filter(function (m) { return m && m.habitId; }).map(function (m) { return { title: String(m.title || ''), habitId: String(m.habitId), days: Math.max(1, parseInt(m.days, 10) || 1) }; }); }
@@ -379,7 +876,7 @@ textarea { resize: vertical; min-height: 84px; }
       schema: CONFIG.schema,
       configVersion: STORE.configVersion,
       member: { name: '', code: '' },
-      habits: clone(CONFIG.habits),
+      habits: STORE.habits.map(function (h) { return habitFromCfg(h, ICONS); }),
       logs: {},
       goals: { weekly: 3, why: '', pre: blankBody(), post: blankBody() },
       period: clone(CONFIG.period),
@@ -388,6 +885,10 @@ textarea { resize: vertical; min-height: 84px; }
       ticketCost: CONFIG.ticketCost,
       events: clone(CONFIG.events),
       weekMissions: {},
+      mtick: {},
+      review: { progress: ['', '', ''], harvest: '', keep: ['', ''], progressAt: '', finalAt: '' },
+      quests: {},
+      qcount: {},
       ledger: [],
       redemptions: [],
       maxLevelCelebrated: 1,
@@ -414,7 +915,7 @@ textarea { resize: vertical; min-height: 84px; }
     if (raw.member && typeof raw.member === 'object') s.member = { name: String(raw.member.name || ''), code: String(raw.member.code || '') };
     if (Array.isArray(raw.habits)) {
       s.habits = raw.habits.filter(function (h) { return h && typeof h.id === 'string'; }).map(function (h) {
-        return { id: h.id, name: String(h.name || ''), desc: String(h.desc || ''), icon: ICONS[h.icon] ? h.icon : 'star', workout: !!h.workout, active: h.active !== false };
+        return habitFromCfg(h, ICONS);
       });
     }
     if (raw.logs && typeof raw.logs === 'object') {
@@ -443,11 +944,27 @@ textarea { resize: vertical; min-height: 84px; }
     var lv = normLevels(raw.levels); if (lv) s.levels = lv;
     if (isFinite(raw.ticketCost) && raw.ticketCost > 0) s.ticketCost = Math.round(raw.ticketCost);
     if (Array.isArray(raw.events)) s.events = raw.events.filter(function (e) { return e && typeof e.id === 'string'; }).map(normEvent);
+    if (raw.review && typeof raw.review === 'object') {
+      var rv = raw.review, ar = function (a, n) { var o = []; for (var q = 0; q < n; q++) o.push(Array.isArray(a) && a[q] != null ? String(a[q]).slice(0, 300) : ''); return o; };
+      s.review = { progress: ar(rv.progress, 3), harvest: String(rv.harvest || '').slice(0, 600), keep: ar(rv.keep, 2), progressAt: DATE_RE.test(rv.progressAt) ? rv.progressAt : '', finalAt: DATE_RE.test(rv.finalAt) ? rv.finalAt : '' };
+    }
+    if (raw.mtick && typeof raw.mtick === 'object') {
+      Object.keys(raw.mtick).forEach(function (k) { if (DATE_RE.test(k) && Array.isArray(raw.mtick[k])) s.mtick[k] = raw.mtick[k].filter(function (d) { return DATE_RE.test(d); }).slice(0, 60); });
+    }
     if (raw.weekMissions && typeof raw.weekMissions === 'object') {
       Object.keys(raw.weekMissions).forEach(function (k) {
         var m = raw.weekMissions[k];
-        if (DATE_RE.test(k) && m && m.habitId) s.weekMissions[k] = { title: String(m.title || ''), habitId: String(m.habitId), days: Math.max(1, parseInt(m.days, 10) || 1), points: Number(m.points) || 0 };
+        if (DATE_RE.test(k) && m && (m.habitId || m.self || m.fill)) s.weekMissions[k] = { title: String(m.title || ''), habitId: String(m.habitId || ''), days: Math.max(1, parseInt(m.days, 10) || 1), points: Number(m.points) || 0, self: !!m.self, fill: (m.fill === 'progress' || m.fill === 'final') ? m.fill : '', start: DATE_RE.test(m.start) ? m.start : '', unit: m.unit === 'time' ? 'time' : 'day', theme: String(m.theme || ''), week: parseInt(m.week, 10) || 0, tips: Array.isArray(m.tips) ? m.tips.map(String).slice(0, 8) : [] };
       });
+    }
+    if (raw.quests && typeof raw.quests === 'object') {
+      Object.keys(raw.quests).forEach(function (k) {
+        var q = raw.quests[k];
+        if (q && DATE_RE.test(q.date) && isFinite(q.points)) s.quests[String(k)] = { date: q.date, points: Number(q.points), name: String(q.name || ''), target: Math.max(1, parseInt(q.target, 10) || 1) };
+      });
+    }
+    if (raw.qcount && typeof raw.qcount === 'object') {
+      Object.keys(raw.qcount).forEach(function (k) { var n = parseInt(raw.qcount[k], 10); if (n > 0 && n < 100) s.qcount[String(k)] = n; });
     }
     if (Array.isArray(raw.ledger)) {
       var seen = {};
@@ -493,23 +1010,35 @@ textarea { resize: vertical; min-height: 84px; }
     catch (e) { storageOk = false; memoryOnly = true; }
   }
   var S = load();
-  var U = { tab: 'today', ptab: 'over', sel: null, calMonth: null, msgN: 0, justToggled: null, confirm: null, backupText: '', importText: '', importError: '', importPreview: null, importOk: false, iconPick: null, redeemN: 1, lastReceipt: null, modal: null, ledgerFilter: 'all', ledgerLimit: 20, recalcInfo: '' };
+  var U = { qOpen: false, tipsOpen: false, tab: 'today', ptab: 'over', sel: null, calMonth: null, msgN: 0, justToggled: null, confirm: null, backupText: '', importText: '', importError: '', importPreview: null, importOk: false, iconPick: null, redeemN: 1, lastReceipt: null, modal: null, ledgerFilter: 'all', ledgerLimit: 20, recalcInfo: '' };
 
   /* ---------- 資料查詢 ---------- */
   function habitMap() { var m = {}; S.habits.forEach(function (h) { m[h.id] = h; }); return m; }
   function activeHabits() { return S.habits.filter(function (h) { return h.active; }); }
+  function coreHabits() { return S.habits.filter(function (h) { return h.active && !h.bonus; }); }
+  function bonusHabits() { return S.habits.filter(function (h) { return h.active && h.bonus; }); }
+  function isRestDay(d) {
+    var R = STORE.rest; if (!R) return false;
+    if ((R.weekdays || []).indexOf(parse(d).getDay()) >= 0) return true;
+    return (R.ranges || []).some(function (g) { return d >= g.start && d <= g.end; });
+  }
+  function restNote(d) {
+    var R = STORE.rest, hit = R && (R.ranges || []).filter(function (g) { return d >= g.start && d <= g.end; })[0];
+    return hit && hit.note ? hit.note : '每週休息日';
+  }
+  function habitView(h, d) { return (h.restName && isRestDay(d)) ? { name: h.restName, desc: h.restDesc, icon: h.restIcon || h.icon } : { name: h.name, desc: h.desc, icon: h.icon }; }
   function idsOn(d) { return S.logs[d] || []; }
-  function cntOn(d) { return idsOn(d).length; }
-  function didAny(d) { return cntOn(d) > 0; }
+  function cntOn(d) { var m = habitMap(); return idsOn(d).filter(function (id) { return !(m[id] && m[id].bonus); }).length; }
+  function didAny(d) { return idsOn(d).length > 0; }
   function workoutOn(d) { var m = habitMap(); return idsOn(d).some(function (id) { return m[id] && m[id].workout; }); }
   function habitDoneOn(d, id) { return idsOn(d).indexOf(id) >= 0; }
   function fullDay(d) {
-    var act = activeHabits(); if (!act.length) return false;
+    var act = coreHabits(); if (!act.length) return false;
     var set = {}; idsOn(d).forEach(function (id) { set[id] = 1; });
     return act.every(function (h) { return set[h.id]; });
   }
   function ratio(d) {
-    var act = activeHabits(); if (!act.length) return 0;
+    var act = coreHabits(); if (!act.length) return 0;
     var set = {}; idsOn(d).forEach(function (id) { set[id] = 1; });
     return act.filter(function (h) { return set[h.id]; }).length / act.length;
   }
@@ -559,19 +1088,45 @@ textarea { resize: vertical; min-height: 84px; }
     var out = [];
     if (!inPeriod(d)) return out;
     var r = rulesFor(d), m = habitMap();
-    idsOn(d).forEach(function (id) { if (m[id]) out.push(mk('hab|' + d + '|' + id, 'hab', d, r.perHabit, '完成：' + m[id].name)); });
+    idsOn(d).forEach(function (id) {
+      var h = m[id]; if (!h) return;
+      if (h.bonus) out.push(mk('hab|' + d + '|' + id, 'hab', d, r.bonusPerHabit == null ? 1 : r.bonusPerHabit, '加碼完成：' + h.name));
+      else out.push(mk('hab|' + d + '|' + id, 'hab', d, r.perHabit, '完成：' + habitView(h, d).name));
+    });
     if (fullDay(d)) out.push(mk('all|' + d, 'all', d, r.allDayBonus, '當日全部完成'));
     return out;
   }
+  function planFor(ws) {
+    var we = dkey(addDays(parse(ws), 6)), hit = null;
+    STORE.weekPlan.forEach(function (m) { if (!hit && m.start <= we && m.end >= ws) hit = m; });
+    return hit;
+  }
   function missionFor(ws) {
-    if (S.weekMissions[ws]) return S.weekMissions[ws];
     var days = rangeDays(ws, dkey(addDays(parse(ws), 6))).filter(inPeriod);
     if (!days.length) return null;
-    var r = rulesFor(ws), list = r.weekMission.missions;
+    var r = rulesFor(ws), earned = S.ledger.some(function (e) { return e.id === 'wkm|' + ws && !e.revokedAt; });
+    if (S.weekMissions[ws] && (earned || !planFor(ws))) return S.weekMissions[ws];
+    var pl = planFor(ws);
+    if (pl) {
+      S.weekMissions[ws] = { title: pl.title, habitId: pl.habitId, days: pl.days, points: r.weekMission.points, self: !pl.habitId && !pl.fill, fill: pl.fill, start: pl.start, unit: pl.unit, theme: pl.theme, week: pl.week, tips: pl.tips.slice() };
+      return S.weekMissions[ws];
+    }
+    if (S.weekMissions[ws]) return S.weekMissions[ws];
+    var list = r.weekMission.missions;
     if (!list.length) return null;
     var base = dkey(weekStart(parse(S.period.start))), idx = Math.max(0, Math.floor(dayDiff(base, ws) / 7)) % list.length, m = list[idx];
-    S.weekMissions[ws] = { title: m.title, habitId: m.habitId, days: m.days, points: r.weekMission.points };
+    S.weekMissions[ws] = { title: m.title, habitId: m.habitId, days: m.days, points: r.weekMission.points, self: false, fill: '', start: '', unit: 'day', theme: '', week: 0, tips: [] };
     return S.weekMissions[ws];
+  }
+  function reviewDone(kind) {
+    var v = S.review;
+    function f(x) { return String(x || '').trim().length > 0; }
+    return kind === 'progress' ? v.progress.some(f) : (f(v.harvest) && f(v.keep[0]) && f(v.keep[1]));
+  }
+  function reviewAt(kind) { return reviewDone(kind) ? (kind === 'progress' ? S.review.progressAt : S.review.finalAt) : ''; }
+  function mticks(ws) {
+    var we = dkey(addDays(parse(ws), 6));
+    return (S.mtick[ws] || []).filter(function (d) { return d >= ws && d <= we && inPeriod(d); }).sort();
   }
   function weeklyDesired(ws) {
     var out = [], days = rangeDays(ws, dkey(addDays(parse(ws), 6))).filter(inPeriod);
@@ -583,7 +1138,11 @@ textarea { resize: vertical; min-height: 84px; }
     var ms = missionFor(ws);
     if (ms) {
       c = 0;
-      for (i = 0; i < days.length; i++) { d = days[i]; if (habitDoneOn(d, ms.habitId)) { c++; if (c === ms.days) { out.push(mk('wkm|' + ws, 'wkm', d, ms.points, '每週任務：' + ms.title, { w: ws })); break; } } }
+      if (ms.fill) {
+        var rd = reviewAt(ms.fill); if (rd && rd >= ws && inPeriod(rd)) out.push(mk('wkm|' + ws, 'wkm', rd, ms.points, '每週任務：' + ms.title, { w: ws }));
+      } else if (ms.self) {
+        var tk = mticks(ws); if (tk.length >= ms.days) out.push(mk('wkm|' + ws, 'wkm', tk[ms.days - 1], ms.points, '每週任務：' + ms.title, { w: ws }));
+      } else for (i = 0; i < days.length; i++) { d = days[i]; if (habitDoneOn(d, ms.habitId)) { c++; if (c === ms.days) { out.push(mk('wkm|' + ws, 'wkm', d, ms.points, '每週任務：' + ms.title, { w: ws })); break; } } }
     }
     return out;
   }
@@ -652,6 +1211,15 @@ textarea { resize: vertical; min-height: 84px; }
     var cfg = evCfg(ev), inRange = d == null || (d >= cfg.start && d <= cfg.end);
     return sync(function (e) { return e.type === 'evt' && e.eventId === ev.id; }, eventDesired(ev), function () { return !(ev.enabled && inRange); });
   }
+  function questDesired() {
+    var out = [];
+    Object.keys(S.quests).forEach(function (id) {
+      var q = S.quests[id]; if (!inPeriod(q.date)) return;
+      out.push(mk('qst|' + id, 'qst', q.date, q.points, '任務：' + q.name));
+    });
+    return out;
+  }
+  function reconcileQuests() { return sync(function (e) { return e.type === 'qst'; }, questDesired()); }
   function reconcileAfterToggle(d) {
     var ch = { added: 0, revoked: 0, restored: 0 };
     addChanged(ch, reconcileDay(d)); addChanged(ch, reconcileWeek(weekKey(d))); addChanged(ch, reconcileStreaks());
@@ -662,9 +1230,11 @@ textarea { resize: vertical; min-height: 84px; }
     var ch = { added: 0, revoked: 0, restored: 0 }, dates = {}, weeks = {};
     Object.keys(S.logs).forEach(function (k) { dates[k] = 1; });
     S.ledger.forEach(function (e) { if (e.type === 'hab' || e.type === 'all') dates[e.date] = 1; if (e.w) weeks[e.w] = 1; });
+    Object.keys(S.weekMissions).forEach(function (w) { weeks[w] = 1; }); Object.keys(S.mtick).forEach(function (w) { weeks[w] = 1; });
     Object.keys(dates).forEach(function (d) { weeks[weekKey(d)] = 1; addChanged(ch, reconcileDay(d)); });
     Object.keys(weeks).forEach(function (w) { addChanged(ch, reconcileWeek(w)); });
     addChanged(ch, reconcileStreaks());
+    addChanged(ch, reconcileQuests());
     S.events.forEach(function (ev) { addChanged(ch, reconcileEvent(ev, null)); });
     return ch;
   }
@@ -689,7 +1259,7 @@ textarea { resize: vertical; min-height: 84px; }
   };
   function hash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
   function pickMessage(k) {
-    var cands, today = todayKey(), n = cntOn(k), total = activeHabits().length, st = currentStreak();
+    var cands, today = todayKey(), n = cntOn(k), total = coreHabits().length, st = currentStreak();
     if (k !== today) cands = MSG.past.slice();
     else if (today < S.period.start) cands = MSG.pre.concat(n ? MSG.some : MSG.none);
     else {
@@ -740,16 +1310,73 @@ textarea { resize: vertical; min-height: 84px; }
   }
   function progressBar(n, t) { return '<div class="bar"><i class="' + (n >= t ? 'full' : '') + '" style="width:' + Math.min(100, t ? n / t * 100 : 0) + '%"></i></div>'; }
   function weekProgressFor(ms, ws) {
+    if (ms.fill) return reviewAt(ms.fill) ? 1 : 0;
+    if (ms.self) return mticks(ws).length;
     var days = rangeDays(ws, dkey(addDays(parse(ws), 6))).filter(inPeriod), c = 0;
     days.forEach(function (d) { if (habitDoneOn(d, ms.habitId)) c++; });
     return c;
+  }
+  function questChange(id, dir) {
+    var q = null, t = todayKey();
+    STORE.quests.forEach(function (x) { if (x.id === id) q = x; });
+    var done = !!S.quests[id];
+    if (!q && !done) return;
+    var tg = done ? (S.quests[id].target || (q ? q.target : 1)) : q.target, cur = q ? questCount(q) : tg;
+    var next = dir == null ? (done ? 0 : tg) : Math.max(0, Math.min(tg, cur + dir));
+    if (next === cur && !(dir == null)) return;
+    var willDone = next >= tg;
+    if (!done && willDone && !inPeriod(t)) { toast(t < S.period.start ? '活動 ' + prettyDate(S.period.start) + ' 開始後就可以完成任務囉' : '活動已經結束了'); return; }
+    if (!done && !willDone && !inPeriod(t)) { toast(t < S.period.start ? '活動 ' + prettyDate(S.period.start) + ' 開始後就可以記錄囉' : '活動已經結束了'); return; }
+    var snapQ = clone(S.quests), snapC = clone(S.qcount), snapLedger = clone(S.ledger), before = earnedTotal();
+    if (next > 0) S.qcount[id] = next; else delete S.qcount[id];
+    if (done && !willDone) delete S.quests[id];
+    else if (!done && willDone) S.quests[id] = { date: t, points: Number(q.points), name: q.name, target: tg };
+    reconcileQuests();
+    if (earnedTotal() < spentTotal()) { S.quests = snapQ; S.qcount = snapC; S.ledger = snapLedger; toast('這個任務的積分已經兌換過了，所以無法取消'); render(); return; }
+    var diff = earnedTotal() - before; U.justToggled = (!done && willDone) ? 'q:' + id : null;
+    save(); toast(diff > 0 ? '+' + diff + ' 分 · 任務完成！' : diff < 0 ? diff + ' 分（已取消任務）' : (tg > 1 ? '已記錄 ' + next + '/' + tg : '已更新'));
+    celebrateIfLevelUp(); render();
+  }
+  function questCount(q) {
+    var d = S.quests[q.id], n = S.qcount[q.id] || 0;
+    return d ? Math.max(n, d.target || q.target) : Math.min(n, q.target);
+  }
+  function questRow(q) {
+    var d = S.quests[q.id], done = !!d, tg = d ? (d.target || q.target) : q.target, n = questCount(q);
+    var pts = '<span class="tag">+' + (done ? d.points : q.points) + ' 分</span>';
+    var sub = done ? '已完成 · ' + shortDate(d.date) : esc(q.desc);
+    var pop = U.justToggled === 'q:' + q.id ? ' pop' : '';
+    if (tg <= 1) {
+      return '<button class="habit bonus' + (done ? ' done' : '') + pop + '" data-act="qtoggle" data-id="' + esc(q.id) + '" aria-pressed="' + done + '"><span class="ico">' + svgIcon(q.icon) + '</span><span class="name">' + esc(q.name) + pts + '<span class="desc">' + sub + '</span></span><span class="check">' + CHECK + '</span></button>';
+    }
+    return '<div class="habit bonus qrow' + (done ? ' done' : '') + pop + '"><span class="ico">' + svgIcon(q.icon) + '</span><span class="name">' + esc(q.name) + pts + '<span class="desc">' + sub + '</span></span>' +
+      '<span class="qstep"><button type="button" class="qs" data-act="qstep" data-id="' + esc(q.id) + '" data-dir="-1" aria-label="減少一次"' + (n <= 0 ? ' disabled' : '') + '>−</button><b>' + n + '/' + tg + '</b><button type="button" class="qs" data-act="qstep" data-id="' + esc(q.id) + '" data-dir="1" aria-label="增加一次"' + (n >= tg ? ' disabled' : '') + '>＋</button></span></div>';
+  }
+  function questCardHtml() {
+    var shown = STORE.quests.filter(function (q) { return q.enabled || S.quests[q.id]; });
+    if (!shown.length || todayKey() > S.period.end && !Object.keys(S.quests).length) return '';
+    var doneN = shown.filter(function (q) { return S.quests[q.id]; }).length, left = 0;
+    shown.forEach(function (q) { if (!S.quests[q.id]) left += Number(q.points) || 0; });
+    var all = doneN === shown.length, open = !!U.qOpen;
+    var sorted = shown.filter(function (q) { return !S.quests[q.id]; }).concat(shown.filter(function (q) { return S.quests[q.id]; }));
+    return '<div class="card qcard"><button type="button" class="qhead" data-act="qopen" aria-expanded="' + open + '"><span><span class="qtitle">一次性任務</span><span class="small muted"> · 比賽期間完成一次就好</span></span><span class="qsum">' + (all ? '全部完成 🎉' : doneN + '/' + shown.length + ' · 還有 ' + left + ' 分可拿') + '<span class="qarrow' + (open ? ' up' : '') + '">▾</span></span></button>' +
+      (open ? '<div class="habits" style="margin-top:10px">' + sorted.map(questRow).join('') + '</div>' : '') + '</div>';
   }
   function missionCardHtml() {
     var ws = weekKey(todayKey()), ms = missionFor(ws);
     if (!ms) return '';
     var c = weekProgressFor(ms, ws), got = S.ledger.some(function (e) { return e.id === 'wkm|' + ws && !e.revokedAt; });
-    return '<div class="card"><div class="card-head"><h2>本週任務</h2>' + (got ? '<span class="tagpill bonus">已完成 +' + ms.points + '</span>' : '<span class="tagpill">完成 +' + ms.points + ' 分</span>') + '</div>' +
-      '<div class="b">' + esc(ms.title) + '</div><div class="small muted">進度 ' + Math.min(c, ms.days) + ' / ' + ms.days + ' 天</div>' + progressBar(c, ms.days) + '</div>';
+    var h = '<div class="card"><div class="card-head"><h2>' + (ms.week ? '第 ' + ms.week + ' 週任務' : '本週任務') + '</h2>' + (got ? '<span class="tagpill bonus">已完成 +' + ms.points + '</span>' : '<span class="tagpill">完成 +' + ms.points + ' 分</span>') + '</div>';
+    if (ms.theme) h += '<div class="small muted">' + esc(ms.theme) + '</div>';
+    h += '<div class="b">' + esc(ms.title) + '</div><div class="small muted">進度 ' + Math.min(c, ms.days) + ' / ' + ms.days + (ms.fill ? '' : ms.unit === 'time' ? ' 次' : ' 天') + '</div>' + progressBar(c, ms.days);
+    if (ms.fill) h += '<div class="mtick"><button type="button" class="btn block' + (c ? ' ghost' : '') + '" data-act="gogoals">' + (c ? '已完成，可以回去看看或修改' : '去「我的目標」填寫') + '</button></div>';
+    if (ms.self) {
+      var d = U.sel || todayKey(), mine = (S.mtick[ws] || []).filter(function (x) { return x === d; }).length;
+      if (ms.unit === 'time') h += '<div class="mtick"><button type="button" class="qs" data-act="mtick" data-dir="-1" aria-label="減少一次"' + (c <= 0 ? ' disabled' : '') + '>−</button><span class="small">完成一次就按＋</span><button type="button" class="qs" data-act="mtick" data-dir="1" aria-label="增加一次">＋</button></div>';
+      else h += '<div class="mtick"><button type="button" class="btn block' + (mine ? '' : ' ghost') + '" data-act="mtick" data-dir="' + (mine ? -1 : 1) + '" aria-pressed="' + !!mine + '">' + (mine ? '✓ ' + (d === todayKey() ? '今天' : shortDate(d)) + '完成了（再按取消）' : (d === todayKey() ? '今天' : shortDate(d)) + '完成了！') + '</button></div>';
+    }
+    if (ms.tips && ms.tips.length) h += '<button type="button" class="link-btn" data-act="tipsopen" style="margin-top:8px">' + (U.tipsOpen ? '收起本週小知識 ▴' : '看本週小知識 ▾') + '</button>' + (U.tipsOpen ? '<ul class="tips">' + ms.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '');
+    return h + '</div>';
   }
   function eventCardHtml(ev, detail) {
     var r = evalEvent(ev), t = todayKey(), state = t < ev.start ? '即將開始' : t > ev.end ? '已結束' : '進行中';
@@ -763,7 +1390,7 @@ textarea { resize: vertical; min-height: 84px; }
   /* ---------- 今天 ---------- */
   function viewToday() {
     var k = U.sel || todayKey(), isToday = k === todayKey();
-    var act = activeHabits(), set = {}; idsOn(k).forEach(function (id) { set[id] = 1; });
+    var act = coreHabits(), bon = bonusHabits(), set = {}; idsOn(k).forEach(function (id) { set[id] = 1; });
     var n = act.filter(function (h) { return set[h.id]; }).length, p = act.length ? n / act.length : 0;
     var wk = weekWorkouts(), target = S.goals.weekly, mo = monthWorkouts(), tot = totalWorkouts(), st = currentStreak(), e = earnedTotal();
     var html = '<div class="stack">';
@@ -778,13 +1405,18 @@ textarea { resize: vertical; min-height: 84px; }
     if (!isToday) html += '<div style="text-align:center"><button class="link-btn" data-act="gotoday">回到今天</button></div>';
     if (!inPeriod(k)) html += '<div class="card note">' + (k < S.period.start ? '活動 ' + prettyDate(S.period.start) + ' 開始，現在可以先練習打卡，不計分。' : '這天不在活動期間內，打卡不計分。') + '</div>';
     var pts = pointsOn(k);
-    html += '<div class="card"><div class="card-head"><div><h2>' + (isToday ? '今日份好習慣' : '這天的好習慣') + '</h2><div class="small muted">' + (inPeriod(k) ? '這天獲得 ' + pts + ' 分' : '不計分') + '</div></div><div>' + ring(p, 56, n + '/' + act.length) + '</div></div>';
+    html += '<div class="card"><div class="card-head"><div><h2>' + (isToday ? '今日份好習慣' : '這天的好習慣') + '</h2><div class="small muted">' + (inPeriod(k) ? '這天獲得 ' + pts + ' 分' : '不計分') + (isRestDay(k) ? ' · 休息日（' + esc(restNote(k)) + '）' : '') + '</div></div><div>' + ring(p, 56, n + '/' + act.length) + '</div></div>';
     if (!act.length) html += '<div class="empty">還沒有好習慣。<br><button class="link-btn" data-act="tab" data-tab="settings">到「設定」新增幾個</button></div>';
-    else html += '<div class="habits">' + act.map(function (h) {
-      var done = !!set[h.id];
-      return '<button class="habit' + (done ? ' done' : '') + (U.justToggled === h.id ? ' pop' : '') + '" data-act="toggle" data-id="' + esc(h.id) + '" aria-pressed="' + done + '"><span class="ico">' + svgIcon(h.icon) + '</span><span class="name">' + esc(h.name || '（未命名）') + (h.workout ? '<span class="tag">算運動</span>' : '') + (h.desc ? '<span class="desc">' + esc(h.desc) + '</span>' : '') + '</span><span class="check">' + CHECK + '</span></button>';
-    }).join('') + '</div>';
+    else {
+      var habitBtn = function (h, bonus) {
+        var done = !!set[h.id], v = habitView(h, k);
+        return '<button class="habit' + (bonus ? ' bonus' : '') + (done ? ' done' : '') + (U.justToggled === h.id ? ' pop' : '') + '" data-act="toggle" data-id="' + esc(h.id) + '" aria-pressed="' + done + '"><span class="ico">' + svgIcon(v.icon) + '</span><span class="name">' + esc(v.name || '（未命名）') + (h.workout ? '<span class="tag">算運動</span>' : '') + (bonus ? '<span class="tag">加碼 +' + (rulesFor(k).bonusPerHabit == null ? 1 : rulesFor(k).bonusPerHabit) + '</span>' : '') + (v.desc ? '<span class="desc">' + esc(v.desc) + '</span>' : '') + '</span><span class="check">' + CHECK + '</span></button>';
+      };
+      html += '<div class="habits">' + act.map(function (h) { return habitBtn(h, false); }).join('') + '</div>';
+      if (bon.length) html += '<div class="bonus-head">加碼任務<span class="small muted"> · 不影響全部完成與其他規則</span></div><div class="habits">' + bon.map(function (h) { return habitBtn(h, true); }).join('') + '</div>';
+    }
     html += '</div>';
+    html += questCardHtml();
     if (todayKey() <= S.period.end) html += missionCardHtml();
     var evs = S.events.filter(function (ev) { return ev.enabled && todayKey() >= ev.start && todayKey() <= ev.end; });
     if (evs.length) html += '<div class="card"><div class="card-head"><h2>今日活動加碼</h2></div><div class="stack">' + evs.map(function (ev) { return eventCardHtml(ev, true); }).join('') + '</div></div>';
@@ -831,7 +1463,7 @@ textarea { resize: vertical; min-height: 84px; }
   function rulesSummaryHtml(r) {
     return '<ul class="rules"><li>每完成 1 項每日習慣 +' + r.perHabit + '</li><li>當日全部完成，額外 +' + r.allDayBonus + '</li><li>每週完成至少 ' + r.weekWorkout.days + ' 個不同運動日 +' + r.weekWorkout.points + '</li>' +
       '<li>每週至少 ' + r.weekConsistent.days + ' 天各完成 ' + r.weekConsistent.perDayMin + ' 項以上 +' + r.weekConsistent.points + '</li><li>完成每週指定任務 +' + r.weekMission.points + '</li><li>每連續 ' + r.streak.len + ' 天、每天完成 ' + r.streak.perDayMin + ' 項以上 +' + r.streak.points + '</li>' +
-      '<li>特殊活動依活動說明加碼</li><li>' + S.ticketCost + ' 積分可兌換 1 張抽獎券</li></ul>';
+      (bonusHabits().length ? '<li>加碼任務「' + esc(bonusHabits()[0].name) + '」完成 +' + (r.bonusPerHabit == null ? 1 : r.bonusPerHabit) + '，不計入全部完成與其他規則</li>' : '') + (STORE.quests.some(function (q) { return q.enabled; }) ? '<li>一次性任務：' + STORE.quests.filter(function (q) { return q.enabled; }).map(function (q) { return esc(q.name) + (q.target > 1 ? '（' + q.target + '次）' : '') + ' +' + q.points; }).join('、') + '（比賽期間各完成一次）</li>' : '') + '<li>特殊活動依活動說明加碼</li><li>' + S.ticketCost + ' 積分可兌換 1 張抽獎券</li></ul>';
   }
   function rulesCardBody() {
     var today = todayKey(), html = rulesSummaryHtml(rulesFor(today)), nxt = S.rulesHistory.filter(function (v) { return v.from > today; })[0];
@@ -933,6 +1565,20 @@ textarea { resize: vertical; min-height: 84px; }
     Object.keys(BODY_LBL).forEach(function (f) { h += '<span class="bl">' + BODY_LBL[f] + '<small>kg</small></span>' + inp('pre', f) + inp('post', f) + '<span class="chg" id="chg-' + f + '">' + chgText(f) + '</span>'; });
     return h + '</div><p class="small muted" style="margin-top:10px">InBody 的數字照著填就好，後測填完，變化會自動算出來。</p>';
   }
+  function rvVal(key, saved) { return U.rvDraft && U.rvDraft[key] != null ? U.rvDraft[key] : saved; }
+  function rvField(key, label, saved, ph, rows) { return '<label class="field">' + label + '<textarea rows="' + (rows || 2) + '" maxlength="300" data-rv="' + key + '" placeholder="' + esc(ph) + '">' + esc(rvVal(key, saved)) + '</textarea></label>'; }
+  function reviewCardHtml() {
+    var t = todayKey(), out = '';
+    STORE.weekPlan.filter(function (m) { return m.fill; }).forEach(function (m) {
+      var kind = m.fill, done = !!reviewAt(kind), pts = rulesFor(todayKey()).weekMission.points;
+      if (t < m.start) { out += '<div class="card"><div class="card-head"><h2>' + (kind === 'progress' ? '我的進步' : '三個月回顧') + '</h2><span class="tagpill off">' + prettyDate(m.start) + ' 開放 🔒</span></div><p class="small muted">' + (kind === 'progress' ? '到時候來寫下這段時間的進步吧！' : '最後一週，來回顧這三個月的自己。') + '</p></div>'; return; }
+      out += '<div class="card"><div class="card-head"><h2>' + (kind === 'progress' ? '我的進步' : '三個月回顧') + '</h2>' + (done ? '<span class="tagpill bonus">已完成 +' + pts + '</span>' : '<span class="tagpill">寫完 +' + pts + ' 分</span>') + '</div><div class="stack" style="gap:10px">';
+      if (kind === 'progress') out += '<p class="small muted">體力、睡眠、精神、衣服的穿著感受都算。至少寫一件就完成。</p>' + rvField('p0', '進步 1', S.review.progress[0], '例如：爬樓梯不會喘了', 2) + rvField('p1', '進步 2（選填）', S.review.progress[1], '', 2) + rvField('p2', '進步 3（選填）', S.review.progress[2], '', 2);
+      else out += rvField('h', '這三個月的收穫', S.review.harvest, '例如：我發現自己可以固定運動了', 3) + rvField('k0', '我願意維持的習慣 1', S.review.keep[0], '例如：每週運動 3 次', 2) + rvField('k1', '我願意維持的習慣 2', S.review.keep[1], '例如：每天喝足水', 2) + '<p class="small muted">三格都寫完就完成。</p>';
+      out += '<button type="button" class="btn block" data-act="rvsave" data-kind="' + kind + '">儲存</button></div></div>';
+    });
+    return out;
+  }
   function viewGoals() {
     var t = todayKey(), total = dayDiff(S.period.start, S.period.end) + 1, done = t < S.period.start ? 0 : Math.min(total, dayDiff(S.period.start, t) + 1), left = Math.max(0, total - done);
     var s = weekStart(new Date()), tk = t, strip = '', wk = weekWorkouts(), goal = S.goals.weekly;
@@ -941,6 +1587,7 @@ textarea { resize: vertical; min-height: 84px; }
     html += '<div class="card"><div class="card-head"><h2>活動進度</h2><span class="small muted">' + S.period.start.replace(/-/g, '/') + ' – ' + S.period.end.replace(/-/g, '/') + '</span></div><div class="timeline"><i style="width:' + (done / total * 100) + '%"></i></div><div class="ticks"><span>12 月首測</span><span>第 ' + done + ' / ' + total + ' 天' + (t >= S.period.start && left > 0 ? '，還有 ' + left + ' 天' : '') + '</span><span>3 月後測</span></div></div>';
     html += '<div class="card"><div class="card-head"><h2>每週運動目標</h2><span class="small muted">本週 ' + wk + ' / ' + goal + ' 天' + (wk >= goal && goal > 0 ? ' 達成 ✨' : '') + '</span></div><div class="weekstrip">' + strip + '</div><div class="row" style="margin-top:14px"><div class="stepper"><button class="iconbtn" data-act="tminus" aria-label="減少">−</button><span class="v" id="weekly-v">' + goal + '</span><button class="iconbtn" data-act="tplus" aria-label="增加">+</button></div><p class="muted grow small">天／週。先訂一個做得到的數字，做到了再往上加。</p></div></div>';
     html += '<div class="card why"><div class="card-head"><h2>我為什麼參加</h2><span class="small muted">點一下可以加進去</span></div><div class="chips">' + WHY_CHIPS.map(function (c) { return '<button type="button" class="wchip" data-act="whychip" data-w="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><label class="field" for="why" style="margin-top:12px">寫給未來的自己</label><textarea id="why" data-why="1" placeholder="例如：我想要有力氣、穿衣服更有自信。">' + esc(S.goals.why) + '</textarea></div>';
+    html += reviewCardHtml();
     html += '<div class="card"><div class="card-head"><h2>我的累積</h2><span class="small muted">每一步都算數</span></div><div class="kv"><div><div class="k">已打卡天數</div><div class="v">' + loggedDays() + '</div></div><div><div class="k">運動天數</div><div class="v">' + totalWorkouts() + '</div></div><div><div class="k">最長連續達標</div><div class="v">' + longestStreak() + ' 天</div></div><div><div class="k">累積積分</div><div class="v">' + earnedTotal() + '</div></div></div></div>';
     html += '<div class="card"><div class="card-head"><h2>身體數據</h2><span class="small muted">InBody</span></div>' + bodyTableHtml() + '</div>';
     html += '<div class="card"><div class="card-head"><h2>增肌減脂成果</h2></div><div id="results">' + resultsHtml() + '</div></div></div>';
@@ -995,9 +1642,16 @@ textarea { resize: vertical; min-height: 84px; }
         '<button class="btn block" data-act="onboarddone">我知道了，開始吧</button></div></div>';
     }
     if (U.modal.type === 'level') {
-      var lv = S.levels[U.modal.lv - 1] || levelOf(earnedTotal()), c = '', cols = ['#E8B9AA', '#A9C6B5', '#C7DCE4', '#527568'];
-      for (var i = 0; i < 16; i++) c += '<i style="left:' + (3 + i * 6) + '%;background:' + cols[i % 4] + ';animation-delay:' + ((i % 6) * 0.25) + 's"></i>';
-      return '<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="confetti" aria-hidden="true">' + c + '</div>' + mascot(1, true) + '<h2 id="mt" style="text-align:center">升級了！LV' + lv.lv + ' ' + esc(lv.name) + '</h2><p style="text-align:center" class="muted">你的每一天都算數。繼續用自己的節奏閃耀。</p><button class="btn block" data-act="modalclose">太好了</button></div></div>';
+      var lv = S.levels[U.modal.lv - 1] || levelOf(earnedTotal()), nx = S.levels[lv.lv] || null, c = '', cols = ['#E8B9AA', '#A9C6B5', '#C7DCE4', '#527568', '#F3D9A4'];
+      var MSG = { 2: '第一步最難，你已經跨出去了 🌱', 3: '習慣長出根了，繼續澆水 💧', 4: '力量正在悄悄累積 💪', 5: '已經走到一半，閃閃發光中 ✨', 6: '自信是最好的飾品，你正戴著它 💎', 7: '線條和體力，都在變好的路上 🌸', 8: '離頂端只剩幾步，你比想像中更強 🔥', 9: '火炬交給你了，自由女神就位 🗽', 10: '整個賽季最亮的那顆星，就是你 🌟' };
+      var msg = MSG[Math.min(10, Math.max(2, lv.lv))] || '每一天都算數，繼續閃耀 ✨';
+      if (!U.modal.open) {
+        return '<div class="overlay"><div class="modal lvmodal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="gift" aria-hidden="true">🎁</div><h2 id="mt" style="text-align:center">LV' + lv.lv + ' 解鎖了！</h2><p style="text-align:center" class="muted">有一份升級驚喜要送給你，點開看看吧</p><button class="btn block" data-act="lvopen">拆開驚喜 ✨</button></div></div>';
+      }
+      for (var i = 0; i < 34; i++) c += '<i style="left:' + (2 + i * 2.9) + '%;background:' + cols[i % 5] + ';animation-delay:' + ((i % 8) * 0.18) + 's;animation-duration:' + (2 + (i % 5) * 0.35) + 's;' + (i % 3 === 0 ? 'border-radius:50%;width:9px;height:9px;' : '') + '"></i>';
+      var stars = '<span class="spk s1">✦</span><span class="spk s2">✧</span><span class="spk s3">✦</span><span class="spk s4">✧</span>';
+      return '<div class="overlay"><div class="modal lvmodal open" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="confetti" aria-hidden="true">' + c + '</div><div class="rays" aria-hidden="true"></div>' + stars + '<div class="lvwrap">' + mascot(1, true) + '</div><div class="up-badge" aria-hidden="true">LV' + lv.lv + '</div><h2 id="mt" class="up-name">' + esc(lv.name) + '</h2><p style="text-align:center" class="lvmsg">' + msg + '</p>' +
+        '<p style="text-align:center" class="small muted">' + (nx ? '下一站：LV' + nx.lv + ' ' + (lv.lv >= 1 ? '？？？' : esc(nx.name)) + '・再 ' + Math.max(0, nx.min - earnedTotal()) + ' 分' : '你已經站上最高等級啦！') + '</p><button class="btn block" data-act="modalclose">太好了</button></div></div>';
     }
     return '';
   }
@@ -1077,6 +1731,40 @@ textarea { resize: vertical; min-height: 84px; }
       else toast(adding ? '已打勾' : '已取消');
       celebrateIfLevelUp(); render();
     },
+    qopen: function () { U.qOpen = !U.qOpen; render(); },
+    gogoals: function () { setTab('goals'); },
+    rvsave: function (el) {
+      var kind = el.getAttribute('data-kind'), t = todayKey(), D = U.rvDraft || {}, v = S.review;
+      var snapR = clone(S.review), snapLedger = clone(S.ledger), before = earnedTotal(), wasDone = !!reviewDone(kind);
+      function g(k, cur) { return D[k] != null ? D[k] : cur; }
+      if (kind === 'progress') v.progress = [g('p0', v.progress[0]), g('p1', v.progress[1]), g('p2', v.progress[2])];
+      else { v.harvest = g('h', v.harvest); v.keep = [g('k0', v.keep[0]), g('k1', v.keep[1])]; }
+      var nowDone = !!reviewDone(kind);
+      if (kind === 'progress') v.progressAt = nowDone ? (wasDone && snapR.progressAt ? snapR.progressAt : t) : ''; else v.finalAt = nowDone ? (wasDone && snapR.finalAt ? snapR.finalAt : t) : '';
+      STORE.weekPlan.forEach(function (m) { if (m.fill) missionFor(weekKey(m.start)); });
+      reconcileAll();
+      if (earnedTotal() < spentTotal()) { S.review = snapR; S.ledger = snapLedger; toast('這個任務的積分已經兌換過了，內容不能清空，可以修改文字'); render(); return; }
+      U.rvDraft = null; save();
+      var diff = earnedTotal() - before;
+      toast(diff > 0 ? '+' + diff + ' 分 · 任務完成！' : diff < 0 ? diff + ' 分（內容未完整）' : '已儲存');
+      celebrateIfLevelUp(); render();
+    },
+    tipsopen: function () { U.tipsOpen = !U.tipsOpen; render(); },
+    mtick: function (el) {
+      var t = todayKey(), d = U.sel || t, ws = weekKey(t), ms = missionFor(ws), dir = parseInt(el.getAttribute('data-dir'), 10) || 1;
+      if (!ms || !ms.self) return;
+      if (weekKey(d) !== ws || !inPeriod(d)) { toast('只能記錄本週的任務'); return; }
+      var snapT = clone(S.mtick), snapLedger = clone(S.ledger), before = earnedTotal(), arr = (S.mtick[ws] || []).slice();
+      if (dir > 0) { if (ms.unit === 'day' && arr.indexOf(d) >= 0) return; if (arr.length >= 60) return; arr.push(d); }
+      else { var ix = arr.lastIndexOf(d); if (ix < 0 && ms.unit === 'time') ix = arr.length - 1; if (ix < 0) return; arr.splice(ix, 1); }
+      S.mtick[ws] = arr; reconcileWeek(ws);
+      if (earnedTotal() < spentTotal()) { S.mtick = snapT; S.ledger = snapLedger; toast('這週任務的積分已經兌換過了，所以無法取消'); render(); return; }
+      var diff = earnedTotal() - before; save();
+      toast(diff > 0 ? '+' + diff + ' 分 · 本週任務完成！' : diff < 0 ? diff + ' 分（已取消）' : '已記錄');
+      celebrateIfLevelUp(); render();
+    },
+    qtoggle: function (el) { questChange(el.getAttribute('data-id'), null); },
+    qstep: function (el) { questChange(el.getAttribute('data-id'), parseInt(el.getAttribute('data-dir'), 10) || 0); },
     msg: function () { U.msgN++; render(); },
     prevday: function () { U.sel = dkey(addDays(parse(U.sel || todayKey()), -1)); render(); },
     nextday: function () { var n = dkey(addDays(parse(U.sel || todayKey()), 1)); U.sel = n >= todayKey() ? null : n; render(); },
@@ -1147,6 +1835,7 @@ textarea { resize: vertical; min-height: 84px; }
     },
     showhelp: function () { U.modal = { type: 'onboard' }; render(); },
     onboarddone: function () { S.onboarded = true; save(); U.modal = null; render(); },
+    lvopen: function () { if (U.modal) { U.modal.open = true; } render(); },
     modalclose: function () { U.modal = null; save(); render(); },
     reset: function () {
       arm('reset', function () {
@@ -1165,6 +1854,7 @@ textarea { resize: vertical; min-height: 84px; }
     var t = e.target, id, h, ev, i;
     if (t.getAttribute('data-body')) { S.goals[t.getAttribute('data-body')][t.getAttribute('data-f')] = t.value; save(); var r = document.getElementById('results'); if (r) r.innerHTML = resultsHtml(); updateChg(); }
     else if (t.getAttribute('data-why')) { S.goals.why = t.value; save(); }
+    else if (t.getAttribute('data-rv')) { U.rvDraft = U.rvDraft || {}; U.rvDraft[{ p0: 'p0', p1: 'p1', p2: 'p2', h: 'h', k0: 'k0', k1: 'k1' }[t.getAttribute('data-rv')]] = t.value; }
     else if (t.getAttribute('data-imp')) { U.importText = t.value; U.importError = ''; U.importPreview = null; }
     else if (t.id === 'mname') { S.member.name = t.value; save(); }
     else if (t.id === 'mcode') { S.member.code = t.value; save(); }
@@ -1186,7 +1876,7 @@ textarea { resize: vertical; min-height: 84px; }
   /* ---------- 套用店內活動設定：只影響未來，不改動已拿到的積分 ---------- */
   /* 5 個核心習慣由教練統一設定；會員自己建過、已有打卡紀錄的舊習慣保留不動 */
   function syncHabits() {
-    var list = STORE.habits.map(function (h) { return { id: h.id, name: String(h.name || ''), desc: String(h.desc || ''), icon: ICONS[h.icon] ? h.icon : 'star', workout: !!h.workout, active: true }; });
+    var list = STORE.habits.map(function (h) { var o = habitFromCfg(h, ICONS); o.active = true; return o; });
     var ids = {}; list.forEach(function (h) { ids[h.id] = 1; });
     S.habits.forEach(function (h) { if (!ids[h.id] && hasLogs(h.id)) list.push(h); });
     S.habits = list;
